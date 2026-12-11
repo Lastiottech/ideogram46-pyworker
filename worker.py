@@ -391,7 +391,9 @@ def build_worker_config():
             HandlerConfig(
                 route="/generate/sync",
                 allow_parallel_requests=False,
-                max_queue_time=20.0,
+                # 1/6 kuralı: her worker tam 1 görsel; 6 makine = 6 eşzamanlı iş.
+                # Eşik 10 sn: kuyruk 10 sn'yi geçerse autoscaler 6'ya kadar açar.
+                max_queue_time=10.0,
                 request_parser=parse_ideogram_request,
                 workload_calculator=count_workload,
                 benchmark_config=BenchmarkConfig(

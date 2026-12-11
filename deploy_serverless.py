@@ -4,8 +4,8 @@ Akis (canli Qwen kurulumundan dogrulanmis desen):
   1. provisioning.sh gist'i olusturulur/guncellenir (gh CLI ile).
   2. Template (ozel) yaratilir: vastai/comfy imaji + env (PYWORKER_REPO,
      BENCHMARK_JSON_PATH, PROVISIONING_SCRIPT, HF_TOKEN, COMFYUI_VERSION).
-  3. Endpoint yaratilir: min_load=0, cold_workers=0, max_workers=5,
-     inactivity_timeout=300; olcekleme kuyruk sureleriyle ayarlanir.
+  3. Endpoint yaratilir: min_load=0, cold_workers=0, max_workers=6,
+     inactivity_timeout=300; her worker 1 is (1/6 = 6 eszamanli gorsel).
   4. Workergroup: template hash + search_params (GB birimi!).
 
 TUZAKLAR (bkz. vast-serverless-yeniden-kurulum notu):
@@ -187,7 +187,8 @@ def main():
         tid, thash = "<dry-run>", "<dry-run-hash>"
 
     # 2) Endpoint: 0-5 makine. Bosken 0 (ucret yok), is varken kuyruk
-    # suresi 15-20 sn'yi asarsa 5'e kadar acilir; 300 sn bos kalirsa kapanir.
+    # suresi 10 sn'yi asarsa 6'ya kadar acilir; 300 sn bos kalirsa kapanir.
+    # 1/6 kurali: her worker tek gorsel uretir, 6 makine = 6 eszamanli is.
     endpoint = api(key, "POST", "/api/v0/endptjobs", {
         "endpoint_name": args.endpoint_name,
         "min_load": 0,
@@ -195,9 +196,9 @@ def main():
         "target_util": 0.85,
         "cold_mult": 1.0,
         "cold_workers": 0,
-        "max_workers": 5,
+        "max_workers": 6,
         "max_queue_time": 20.0,
-        "target_queue_time": 15.0,
+        "target_queue_time": 10.0,
         "inactivity_timeout": 300.0,
         "endpoint_state": "active",
     }, dry_run=args.dry_run)

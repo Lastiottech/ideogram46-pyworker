@@ -1,0 +1,21 @@
+endpoint: uts-ideogram46
+yanit: {"response": {"id": "28b69f6c-93a9-4c73-9889-ebf8da760e05", "message": "Processing complete.", "status": "completed", "comfyui_response": {}, "output": [{"filename": "ideogram46_edit_00005_.png", "local_path": "/workspace/ComfyUI/output/28b69f6c-93a9-4c73-9889-ebf8da760e05/ideogram46_edit_00005_.png", "type": "output", "subfolder": "", "node_id": "18", "output_type": "images"}], "timings": {"queued_at_ms": 1797006579907, "preprocess_ms": 0, "generation_ms": 36837, "postprocess_ms": 1, "completed_at_ms": 1797006616747, "total_ms": 36840}}, "ok": true, "status": 200, "text": "{\"id\":\"28b69f6c-93a9-4c73-9889-ebf8da760e05\",\"message\":\"Processing complete.\",\"status\":\"completed\",\"comfyui_response\":{},\"output\":[{\"filename\":\"ideogram46_edit_00005_.png\",\"local_path\":\"/workspace/ComfyUI/output/28b69f6c-93a9-4c73-9889-ebf8da760e05/ideogram46_edit_00005_.png\",\"type\":\"output\",\"subfolder\":\"\",\"node_id\":\"18\",\"output_type\":\"images\"}],\"timings\":{\"queued_at_ms\":1797006579907,\"preprocess_ms\":0,\"generation_ms\":36837,\"postprocess_ms\":1,\"completed_at_ms\":1797006616747,\"total_ms\":36840}}", "content_type": "application/json", "latency": 39.79181790351868,
+Traceback (most recent call last):
+  File "C:\Users\Murat\Desktop\Projeler\urun_toplama_sistemi\vast-ideogram46\test_request.py", line 140, in <module>
+    main()
+  File "C:\Users\Murat\Desktop\Projeler\urun_toplama_sistemi\vast-ideogram46\test_request.py", line 136, in main
+    asyncio.run(run(args))
+  File "C:\Users\Murat\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\Murat\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Murat\AppData\Local\Programs\Python\Python311\Lib\asyncio\base_events.py", line 653, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\Users\Murat\Desktop\Projeler\urun_toplama_sistemi\vast-ideogram46\test_request.py", line 106, in run
+    resp.raise_for_status()
+  File "C:\Users\Murat\AppData\Local\Programs\Python\Python311\Lib\site-packages\aiohttp\client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 404, message='Not Found', url='https://180.189.55.43:12043/view?filename=ideogram46_edit_00005_.png&type=output'
