@@ -1,0 +1,196 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {"title": "UNETLoader (Ideogram 4.6 dev, Comfy tek-dosya int8)"}
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "ideogram4",
+      "device": "default"
+    },
+    "_meta": {"title": "CLIPLoader (Qwen3-VL-8B text encoder)"}
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {"vae_name": "flux2-vae.safetensors"},
+    "_meta": {"title": "VAELoader (flux2-vae)"}
+  },
+  "4": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+      "strength_model": 0,
+      "strength_clip": 1,
+      "model": ["1", 0],
+      "clip": ["2", 0]
+    },
+    "_meta": {"title": "Magic Prompt LoRA (yalniz CLIP koluna uygulanir)"}
+  },
+  "5": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "Dress the model from image 1 in the exact lingerie/underwear product from image 2. Preserve the model's face, skin tone, hair, body proportions, pose, and the entire background from image 1 exactly the same, only replacing the clothing with realistic fabric fit, natural shadows, and lace details."
+    },
+    "_meta": {"title": "Prompt (worker.py istekte ezebilir)"}
+  },
+  "6": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {"value": true},
+    "_meta": {"title": "use_magic_prompt (worker.py istekte ezebilir)"}
+  },
+  "7": {
+    "class_type": "Ideogram46MagicPrompt",
+    "inputs": {
+      "clip": ["4", 1],
+      "prompt": ["5", 0],
+      "width": ["60", 0],
+      "height": ["60", 1],
+      "seed": 42,
+      "max_length": 8192,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "images.image1": ["56", 0],
+      "images.image2": ["58", 0]
+    },
+    "_meta": {"title": "Ideogram 4.6 Magic Prompt (image1=manken, image2=urun)"}
+  },
+  "8": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": ["6", 0],
+      "on_false": ["5", 0],
+      "on_true": ["7", 0]
+    },
+    "_meta": {"title": "Magic acik/kapali secimi"}
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": ["8", 0],
+      "clip": ["2", 0]
+    },
+    "_meta": {"title": "CLIP Text Encode (LoRA'siz clip)"}
+  },
+  "10": {
+    "class_type": "KSamplerSelect",
+    "inputs": {"sampler_name": "euler"},
+    "_meta": {"title": "Sampler: euler"}
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": {"noise_seed": 42},
+    "_meta": {"title": "RandomNoise (worker.py seed'i istekten alir)"}
+  },
+  "12": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": ["1", 0],
+      "conditioning": ["59", 0]
+    },
+    "_meta": {"title": "BasicGuider (CFG-free model, cfg=1.0 karsiligi)"}
+  },
+  "13": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["11", 0],
+      "guider": ["12", 0],
+      "sampler": ["10", 0],
+      "sigmas": ["15", 0],
+      "latent_image": ["59", 2]
+    },
+    "_meta": {"title": "SamplerCustomAdvanced"}
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["13", 0],
+      "vae": ["3", 0]
+    },
+    "_meta": {"title": "VAE Decode"}
+  },
+  "15": {
+    "class_type": "Ideogram4Scheduler",
+    "inputs": {
+      "steps": 12,
+      "width": ["60", 0],
+      "height": ["60", 1],
+      "mu": 1.25,
+      "std": 2.25,
+      "alpha": 0.25
+    },
+    "_meta": {"title": "Ideogram4Scheduler (4.6 profili: 12 step, mu 1.25, std 2.25, alpha 0.25)"}
+  },
+  "18": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "ideogram46_edit",
+      "images": ["61", 0]
+    },
+    "_meta": {"title": "SaveImage"}
+  },
+  "55": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "image_1_model.png"},
+    "_meta": {"title": "LoadImage 1: MANKEN (image_1, api-wrapper URL/base64 dosyasini buraya baglar)"}
+  },
+  "57": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "image_2_product.png"},
+    "_meta": {"title": "LoadImage 2: URUN (image_2)"}
+  },
+  "56": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": ["55", 0],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    },
+    "_meta": {"title": "Manken -> 32 piksel gridine hizala"}
+  },
+  "58": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": ["57", 0],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    },
+    "_meta": {"title": "Urun -> 32 piksel gridine hizala"}
+  },
+  "59": {
+    "class_type": "ReferenceMultiLatent",
+    "inputs": {
+      "positive": ["9", 0],
+      "vae": ["3", 0],
+      "resolution": "keep resolution",
+      "images.image0": ["56", 0],
+      "images.image1": ["58", 0]
+    },
+    "_meta": {"title": "Set Reference Multi Latent (VAE bagli: image0=manken, image1=urun)"}
+  },
+  "60": {
+    "class_type": "GetImageSize",
+    "inputs": {"image": ["56", 0]},
+    "_meta": {"title": "GetImageSize (latent boyutu = manken boyutu)"}
+  },
+  "61": {
+    "class_type": "Ideogram46Snapback",
+    "inputs": {
+      "image": ["14", 0],
+      "reference": ["55", 0],
+      "change_threshold": 15,
+      "blur": 8,
+      "feather": 60,
+      "shade_match": true
+    },
+    "_meta": {"title": "Snapback (degismeyen pikselleri mankenden geri yukler)"}
+  }
+}
