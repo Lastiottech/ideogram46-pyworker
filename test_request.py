@@ -50,6 +50,20 @@ def build_input(args) -> dict:
         inp["width"], inp["height"] = args.width, args.height
     if args.seed is not None:
         inp["seed"] = args.seed
+    if getattr(args, "s3", False):
+        # Worker /view teslimi guvenilmez (404 olabiliyor); S3 URL teslimi kullan.
+        s3_env = {
+            "S3_ACCESS_KEY_ID": "access_key_id",
+            "S3_SECRET_ACCESS_KEY": "secret_access_key",
+            "S3_ENDPOINT_URL": "endpoint_url",
+            "S3_BUCKET_NAME": "bucket_name",
+        }
+        missing = [k for k in s3_env if not os.getenv(k)]
+        if missing:
+            sys.exit(f"--s3 icin eksik env: {', '.join(missing)}")
+        inp["s3"] = {dst: os.environ[src] for src, dst in s3_env.items()}
+        if os.getenv("S3_REGION"):
+            inp["s3"]["region"] = os.environ["S3_REGION"]
     return inp
 
 
@@ -119,6 +133,8 @@ def main():
     ap.add_argument("--height", type=int, default=None)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--s3", action="store_true",
+                    help="ciktiyi S3/Wasabi URL ile al (S3_* env gerekli; /view 404 olabilir)")
     ap.add_argument("--dry-run", action="store_true", help="ag yok; worker.govdesini yazdir")
     args = ap.parse_args()
 
